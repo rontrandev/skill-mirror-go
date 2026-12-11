@@ -1,7 +1,12 @@
 {
   "$schema": "https://wails.io/schemas/config.v2.json",
-  "name": "skill-mirror",
+  "name": "Skill Mirror",
   "outputfilename": "skill-mirror",
   "frontend:dir": "frontend",
-  "author": { "name": "Skill Mirror" }
+  "author": {
+    "name": "Skill Mirror"
+  },
+  "info": {
+    "productName": "Skill Mirror"
+  }
 }

@@ -72,7 +72,10 @@ jobs:
         if: runner.os == 'macOS'
         env:
           ARTIFACT: ${{ matrix.artifact }}
-        run: ditto -c -k --sequesterRsrc --keepParent build/bin/skill-mirror.app "skill-mirror-${ARTIFACT}.zip"
+        run: |
+          mkdir dmg-contents
+          mv "build/bin/Skill Mirror.app" "dmg-contents/Skill Mirror.app"
+          hdiutil create -volname "Skill Mirror" -srcfolder dmg-contents -ov -format UDZO "skill-mirror-${ARTIFACT}.dmg"
       - name: Package Linux
         if: runner.os == 'Linux'
         env:
@@ -89,6 +92,7 @@ jobs:
         with:
           name: skill-mirror-${{ matrix.artifact }}
           path: |
+            skill-mirror-${{ matrix.artifact }}.dmg
             skill-mirror-${{ matrix.artifact }}.zip
             skill-mirror-${{ matrix.artifact }}.tar.gz
           if-no-files-found: error

@@ -20,4 +20,10 @@ GitHub Actions builds Linux x64, Windows x64, macOS Apple Silicon and macOS Inte
 
 In Settings, use **Check for updates**. When a newer stable release is available, **Update app** asks for confirmation, then downloads the matching package, verifies GitHub's SHA-256 asset digest, and restarts the app. The app must be installed in a writable location. Updates require a public GitHub release and network access. If replacement or launch fails, the updater attempts to restore the previous version. Release artifacts are not code-signed or notarized by this workflow; platform security prompts may apply.
 
-Linux needs GTK 3 and WebKit2GTK 4.1 runtime libraries. Windows may require the WebView2 runtime. macOS packages are built for macOS 11 or newer.
+Existing macOS installations from releases that used ZIP packages must download and install the first DMG release manually; subsequent updates can use the in-app updater.
+
+Linux needs GTK 3 and WebKit2GTK 4.1 runtime libraries. Windows may require the WebView2 runtime. macOS packages are built for macOS 11 or newer. Open the downloaded DMG and move **Skill Mirror.app** to Applications. If macOS reports that the app is damaged or cannot be opened, run the following in Terminal and then open the app again:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Skill\ Mirror.app
+```

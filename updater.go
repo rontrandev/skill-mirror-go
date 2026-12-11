@@ -54,6 +54,8 @@ func platformAsset() (string, error) {
 	ext := ".zip"
 	if runtime.GOOS == "linux" {
 		ext = ".tar.gz"
+	} else if runtime.GOOS == "darwin" {
+		ext = ".dmg"
 	}
 	return "skill-mirror-" + osName + "-" + runtime.GOARCH + ext, nil
 }
@@ -171,14 +173,16 @@ func (a *App) InstallUpdate(expectedVersion string) error {
 	staged := filepath.Join(stage, "new")
 	if runtime.GOOS == "linux" {
 		err = extractLinux(archive.Name(), staged)
+	} else if runtime.GOOS == "darwin" {
+		err = extractDMG(archive.Name(), stage)
 	} else {
-		err = extractZip(archive.Name(), stage, runtime.GOOS == "darwin")
+		err = extractZip(archive.Name(), stage, false)
 	}
 	if err != nil {
 		return fmt.Errorf("unpack update: %w", err)
 	}
 	if runtime.GOOS == "darwin" {
-		staged = filepath.Join(stage, "skill-mirror.app")
+		staged = filepath.Join(stage, "Skill Mirror.app")
 	} else if runtime.GOOS == "windows" {
 		staged = filepath.Join(stage, "skill-mirror.exe")
 	}
@@ -222,6 +226,27 @@ func installationTarget(exe string) (string, string, error) {
 		return "", "", fmt.Errorf("install updates from an app bundle, not a development build")
 	}
 	return bundle, filepath.Join("Contents", "MacOS", "skill-mirror"), nil
+}
+
+// extractDMG mounts the verified release image read-only and copies its app bundle.
+func extractDMG(image, stage string) error {
+	mount, err := os.MkdirTemp("", "skill-mirror-mount-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(mount)
+	if output, err := exec.Command("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, image).CombinedOutput(); err != nil {
+		return fmt.Errorf("mount disk image: %w: %s", err, output)
+	}
+	defer exec.Command("hdiutil", "detach", mount).Run()
+	bundle := filepath.Join(mount, "Skill Mirror.app")
+	if info, err := os.Lstat(bundle); err != nil || !info.IsDir() {
+		return fmt.Errorf("disk image does not contain the expected app bundle")
+	}
+	if output, err := exec.Command("ditto", bundle, filepath.Join(stage, "Skill Mirror.app")).CombinedOutput(); err != nil {
+		return fmt.Errorf("copy app bundle: %w: %s", err, output)
+	}
+	return nil
 }
 func extractLinux(archive, target string) error {
 	f, err := os.Open(archive)

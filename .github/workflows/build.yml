@@ -75,6 +75,7 @@ jobs:
         run: |
           mkdir dmg-contents
           mv "build/bin/Skill Mirror.app" "dmg-contents/Skill Mirror.app"
+          ln -s /Applications dmg-contents/Applications
           hdiutil create -volname "Skill Mirror" -srcfolder dmg-contents -ov -format UDZO "skill-mirror-${ARTIFACT}.dmg"
       - name: Package Linux
         if: runner.os == 'Linux'

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Mirror</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5l1.2 1-.9 2-1.6-.2-1.3 1.3.2 1.6-2 .9-1-1.2h-1.9l-1 1.2-2-.9.2-1.6-1.3-1.3-1.6.2-.9-2 1.2-1v-1.9l-1.2-1 .9-2 1.6.2L8.9 7.5l-.2-1.6 2-.9 1 1.2h1.9l1-1.2 2 .9-.2 1.6 1.3 1.3 1.6-.2.9 2-1.2 1z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M20 7h-5V2M4 17h5v5M19 7a8 8 0 0 0-14-2M5 17a8 8 0 0 0 14 2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon"><span></span><span></span><span></span><span></span></div><div><strong>skill mirror</strong><small>YOUR SKILLS, EVERYWHERE</small></div></div>
+  <div class="side-label">WORKSPACE</div>
+  <nav aria-label="Main navigation"><a class="nav active" id="nav-overview" href="#overview" aria-current="page"><svg><use href="#grid"/></svg>Overview <span class="nav-dot"></span></a><a class="nav" id="nav-skills" href="#skills"><svg><use href="#folder"/></svg>My skills</a><a class="nav" id="nav-activity" href="#activity"><svg><use href="#clock"/></svg>Activity</a></nav>
+  <div class="side-label manage">PREFERENCES</div><nav><a class="nav" id="nav-settings" href="#settings"><svg><use href="#settings"/></svg>Settings</a></nav>
+  <div class="sidebar-bottom"><div class="side-card-icon">✳</div><strong>One home for your skills.</strong><p>Keep your favorite agents in sync with the skills you use.</p><a href="#">How it works <span>↗</span></a></div>
+  <div class="version"><span class="status-dot"></span> Local workspace <span id="sidebar-version">dev</span></div>
+</aside>
+<main>
+  <header class="topbar"><div><span>Workspace</span><svg><use href="#chevron"/></svg><strong id="page-title">Overview</strong></div><div class="top-right"><span class="prototype"><span></span> DESIGN PREVIEW</span><div class="avatar">S</div></div></header>
+  <div class="content" id="overview-page">
+    <div class="heading"><div><div class="eyebrow"><span></span> YOUR WORKSPACE</div><h1>Skills, in good company.</h1><p>Bring your agent skills together and keep them where you need them.</p></div><div class="heading-mark">✳</div></div>
+    <section class="summary-row" aria-label="Workspace summary"><div class="summary-item"><div class="summary-icon lavender"><svg><use href="#folder"/></svg></div><div><strong id="total-skills">0 <span>skills</span></strong><small id="source-total">across 0 source folders</small></div></div><div class="summary-item"><div class="summary-icon peach"><svg><use href="#grid"/></svg></div><div><strong id="total-destinations">0 destinations</strong><small>in your workspace</small></div></div><div class="summary-item"><div class="summary-icon mint"><svg><use href="#sync"/></svg></div><div><strong>All set</strong><small>source folders stay on this device</small></div></div></section>
+    <div class="section-heading"><div><div class="eyebrow muted">GET STARTED</div><h2>Set up your skills</h2><p>Choose your sources, select skills, and decide where they should go.</p></div><span class="step-count">YOUR WORKSPACE <b> / </b> 01</span></div>
+    <div class="workspace-grid">
+      <div class="flow">
+        <section class="panel source-panel"><div class="panel-head"><div class="step">01</div><div><h3>Source folders</h3><p>Where your original skills live</p></div><span class="pill" id="folder-count">0 FOLDERS</span></div>
+        <div class="skills-heading"><div><strong>Select skills</strong><span>Choose which skills to share</span></div><span class="selection-count" id="skill-count" aria-live="polite">0 of 0 selected</span></div>
+        <div id="source-error" class="source-error" role="alert" hidden></div><div id="sources"></div>
+        <button class="add-source" id="add-source" type="button"><svg><use href="#plus"/></svg> Add source folder</button></section>
+        <div class="connector"><div><svg><use href="#arrow"/></svg></div><span>AVAILABLE TO YOUR AGENTS</span></div>
+        <section class="panel destination-panel"><div class="panel-head"><div class="step">02</div><div><h3>Destinations</h3><p>Choose the folders to receive your skills</p></div></div>
+        <div id="destination-error" class="source-error" role="alert" hidden></div><div id="destinations"></div>
+        <button class="add-source" id="add-destination" type="button"><svg><use href="#plus"/></svg> Add destination folder</button></section>
+      </div>
+      <section class="panel operation"><div class="panel-head"><div class="step">03</div><div><h3>Choose an action</h3><p>Decide how to share your skills</p></div></div><div class="action-choices" role="radiogroup" aria-label="Choose an action"><div class="choice selected" role="radio" aria-checked="true" tabindex="0" data-action="copy"><div class="choice-top"><div class="choice-icon"><svg><use href="#copy"/></svg></div><span class="radio selected-radio"></span></div><strong>Copy skills</strong><p>Make a one-time copy of your skills to the selected destinations.</p><span class="choice-note">A FRESH COPY, WHEN YOU NEED IT</span></div><div class="choice" role="radio" aria-checked="false" tabindex="-1" data-action="mirror"><div class="choice-top"><div class="choice-icon mirror"><svg><use href="#sync"/></svg></div><span class="radio"></span></div><strong>Mirror skills</strong><p>Create links to your source skills. Changes from either location affect the same files.</p><span class="choice-note">LIVE LINKS TO YOUR SOURCE</span></div></div><div class="operation-bottom"><div class="selection-summary"><span>YOUR SELECTION</span><strong><span id="summary-count">0 skills</span> <svg><use href="#arrow"/></svg> <span id="destination-count">0 destinations</span></strong></div><button class="primary" id="copy-skills" type="button" disabled>Copy skills <svg><use href="#arrow"/></svg></button><p><svg><use href="#info"/></svg> Existing destination entries will be skipped.</p><div id="copy-results" class="copy-results" aria-live="polite" hidden></div></div></section>
+    </div>
+    <div class="footer"><span>Made for a little more flow, and a lot less busywork.</span><span>SKILL MIRROR &nbsp; ✳ &nbsp; YOUR WORKSPACE</span></div>
+  </div>
+  <div class="content skills-page" id="skills-page" hidden>
+    <div class="heading"><div><div class="eyebrow"><span></span> YOUR WORKSPACE</div><h1>My skills</h1><p>All the skills found in your source folders, together in one place.</p></div><div class="heading-mark">✳</div></div>
+    <div class="section-heading"><div><div class="eyebrow muted">YOUR LIBRARY</div><h2>Skills by folder</h2><p>Explore your source folders and refresh them when their contents change.</p></div><button class="button subtle" id="refresh-skills" type="button">Refresh all</button></div>
+    <div class="library-summary"><span id="library-count">0 skills · 0 folders</span><a href="#overview">Manage source folders <span aria-hidden="true">→</span></a></div>
+    <div id="library-list"></div>
+  </div>
+  <div class="content settings-page" id="settings-page" hidden>
+    <div class="heading"><div><div class="eyebrow"><span></span> YOUR WORKSPACE</div><h1>Settings</h1><p>Set your defaults for working with skills.</p></div><div class="heading-mark">✳</div></div>
+    <div class="section-heading"><div><div class="eyebrow muted">PREFERENCES</div><h2>Make it yours</h2><p>Preferences are saved on this device.</p></div></div>
+    <div id="settings-error" class="source-error" role="alert" hidden></div>
+    <section class="panel settings-panel" aria-labelledby="workflow-title"><div class="settings-intro"><div class="summary-icon mint"><svg><use href="#settings"/></svg></div><div><h3 id="workflow-title">Workflow defaults</h3><p>Choose how new skills and actions start out.</p></div></div>
+      <div class="setting-row"><div class="setting-copy"><label for="default-action">Default action</label><p>Choose the action selected when the app opens.</p></div><select id="default-action"><option value="copy">Copy skills</option><option value="mirror">Mirror skills</option></select></div>
+      <div class="setting-row"><div class="setting-copy"><label for="select-new-skills">Select newly discovered skills</label><p>Automatically select new skills when loading or refreshing a source folder. Existing selections stay as they are.</p></div><input type="checkbox" id="select-new-skills"></div>
+    </section>
+    <section class="panel settings-panel version-panel" aria-labelledby="version-title"><div class="settings-intro"><div class="summary-icon lavender"><svg><use href="#sync"/></svg></div><div><h3 id="version-title">App version</h3><p>Check GitHub for a newer release.</p></div></div>
+      <div class="setting-row"><div class="setting-copy"><strong>Current version</strong><p id="current-version">Loading…</p></div><button class="button subtle" id="check-updates" type="button">Check for updates</button></div>
+      <div id="update-status" class="update-status" role="status" aria-live="polite"></div><button class="add-source" id="install-update" type="button" hidden>Update app</button><div id="update-confirmation" class="update-confirmation" hidden><p id="update-confirmation-text"></p><div class="update-actions"><button class="button subtle" id="cancel-update" type="button">Cancel</button><button class="primary" id="confirm-update" type="button">Confirm and update</button></div></div><p class="settings-footnote update-note">Updates are installed after confirmation. The app will close and restart.</p>
+    </section>
+    <p class="settings-footnote">Changes are saved automatically. Skill selections are reset using this preference when the app restarts.</p>
+  </div>
+  <div class="content activity-page" id="activity-page" hidden>
+    <div class="heading"><div><div class="eyebrow"><span></span> YOUR WORKSPACE</div><h1>Activity</h1><p>A record of your copy and mirror runs on this device.</p></div><div class="heading-mark">✳</div></div>
+    <div class="section-heading"><div><div class="eyebrow muted">HISTORY</div><h2>Recent activity</h2><p>Review the outcome of each skill sent to a destination.</p></div><span class="step-count" id="activity-count">0 RUNS</span></div>
+    <div id="activity-error" class="source-error" role="alert" hidden></div>
+    <div id="activity-list"></div>
+  </div>
+</main></div><script src="app.js"></script></body></html>

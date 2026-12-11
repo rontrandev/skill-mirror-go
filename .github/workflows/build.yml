@@ -1,0 +1,116 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux/amd64
+            artifact: linux-amd64
+          - runner: windows-2025
+            platform: windows/amd64
+            artifact: windows-amd64
+          - runner: macos-15
+            platform: darwin/arm64
+            artifact: macos-arm64
+          - runner: macos-15-intel
+            platform: darwin/amd64
+            artifact: macos-amd64
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Run tests (Linux)
+        if: runner.os == 'Linux'
+        run: go test -tags webkit2_41 ./...
+      - name: Run tests (macOS)
+        if: runner.os == 'macOS'
+        run: go test ./...
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.11.0
+      - name: Build
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          version="dev-${COMMIT_SHA:0:8}"
+          if [[ "$REF_TYPE" == tag && "$REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then version="$REF_NAME"; fi
+          flags="-X main.appVersion=$version -X main.releaseRepository=$REPOSITORY"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            wails build -platform "$PLATFORM" -tags webkit2_41 -ldflags "$flags"
+          else
+            wails build -platform "$PLATFORM" -ldflags "$flags"
+          fi
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        env:
+          ARTIFACT: ${{ matrix.artifact }}
+        run: ditto -c -k --sequesterRsrc --keepParent build/bin/skill-mirror.app "skill-mirror-${ARTIFACT}.zip"
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        env:
+          ARTIFACT: ${{ matrix.artifact }}
+        run: tar -czf "skill-mirror-${ARTIFACT}.tar.gz" -C build/bin skill-mirror
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        env:
+          ARTIFACT: ${{ matrix.artifact }}
+        run: |
+          cd build/bin
+          7z a "../../skill-mirror-${ARTIFACT}.zip" skill-mirror.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill-mirror-${{ matrix.artifact }}
+          path: |
+            skill-mirror-${{ matrix.artifact }}.zip
+            skill-mirror-${{ matrix.artifact }}.tar.gz
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Release tags must use vMAJOR.MINOR.PATCH'; exit 1; }
+          if ! gh release view "$TAG" >/dev/null 2>&1; then gh release create "$TAG" --verify-tag --generate-notes --draft; fi
+          gh release upload "$TAG" artifacts/*
+          gh release edit "$TAG" --draft=false
